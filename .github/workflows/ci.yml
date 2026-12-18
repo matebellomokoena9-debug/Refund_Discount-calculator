@@ -1,0 +1,47 @@
+
+name: Calculator CI
+
+# When the workflow should run
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+
+    # Use a Linux virtual machine
+    runs-on: ubuntu-latest
+
+    steps:
+
+      # Download repository files
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Install the C compiler
+      - name: Install GCC
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc
+
+      # Compile the C application
+      - name: Compile calculator
+        run: gcc -std=c11 -Wall -Wextra refund.c -o refund-calculator
+
+      # Execute automated tests
+      - name: Run calculator tests
+        run: bash test.sh
+
+      # Build the Docker image
+      - name: Build Docker image
+        run: docker build -t shopping-refund-calculator .
+
+      # Test the Docker container
+      - name: Test Docker container
+        run: |
+          printf '1\nShoes\n100\n1\n20\n1\n100\n0\n' |
+          docker run --rm -i shopping-refund-calculator |
+          grep -F "FINAL REFUND:         €80.00"
