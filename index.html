@@ -1,0 +1,461 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Shopping Refund Calculator</title>
+
+    <style>
+
+        /* General website design */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #4338ca, #9333ea);
+            margin: 0;
+            padding: 30px 15px;
+            min-height: 100vh;
+        }
+
+        /* Main calculator container */
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Website heading */
+        header {
+            text-align: center;
+            background: #4338ca;
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            margin: 10px 0;
+        }
+
+        h2 {
+            color: #4338ca;
+        }
+
+        /* Product information */
+        .product {
+            background: #f5f3ff;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            color: #374151;
+            margin-bottom: 7px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        input:focus {
+            outline: 2px solid #6366f1;
+        }
+
+        /* Button design */
+        button {
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 12px;
+            width: 100%;
+        }
+
+        .add-btn {
+            background: #e0e7ff;
+            color: #4338ca;
+        }
+
+        .calculate-btn {
+            background: #4338ca;
+            color: white;
+        }
+
+        .calculate-btn:hover {
+            background: #3730a3;
+        }
+
+        .reset-btn {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Calculator output */
+        #results {
+            display: none;
+            background: #f0fdf4;
+            border: 1px solid #86efac;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 25px;
+        }
+
+        #output {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        #error {
+            color: #dc2626;
+            margin-top: 15px;
+        }
+
+        footer {
+            text-align: center;
+            color: #6b7280;
+            margin-top: 30px;
+            font-size: 14px;
+        }
+
+        /* Mobile screen design */
+        @media (max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 15px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <header>
+            <h1>Shopping Refund Calculator</h1>
+            <p>Calculate discounts, refunds and restocking fees</p>
+        </header>
+
+        <form id="calculatorForm">
+
+            <div id="products"></div>
+
+            <button type="button"
+                    class="add-btn"
+                    id="addButton"
+                    onclick="addProduct()">
+                + Add Another Product
+            </button>
+
+            <button type="submit"
+                    class="calculate-btn"
+                    id="calculateButton">
+                Calculate Refund
+            </button>
+
+            <button type="button"
+                    class="reset-btn"
+                    onclick="resetCalculator()">
+                Reset Calculator
+            </button>
+
+        </form>
+
+        <p id="error" role="alert"></p>
+
+        <div id="results" aria-live="polite">
+            <h2>Calculation Results</h2>
+            <pre id="output"></pre>
+        </div>
+
+        <footer>
+            Shopping Refund and Discount Calculator
+            <br>
+            C | Docker | Kubernetes | GitHub Actions
+        </footer>
+
+    </div>
+
+    <script>
+
+        let productCount = 0;
+
+        const maxProducts = 15;
+
+        // Create a new product entry
+        function addProduct() {
+
+            if (productCount >= maxProducts) {
+                return;
+            }
+
+            productCount++;
+
+            const product = document.createElement("div");
+
+            product.className = "product";
+
+            product.innerHTML = `
+                <h2>Product ${productCount}</h2>
+
+                <div class="form-grid">
+
+                    <div>
+                        <label>Product Name
+                            <input type="text"
+                                   name="name"
+                                   maxlength="49"
+                                   required>
+                        </label>
+                    </div>
+
+                    <div>
+                        <label>Original Price (€)
+                            <input type="number"
+                                   name="price"
+                                   min="0.01"
+                                   max="1000000"
+                                   step="0.01"
+                                   required>
+                        </label>
+                    </div>
+
+                    <div>
+                        <label>Purchased Quantity
+                            <input type="number"
+                                   name="quantity"
+                                   min="1"
+                                   max="10000"
+                                   value="1"
+                                   required>
+                        </label>
+                    </div>
+
+                    <div>
+                        <label>Discount (%)
+                            <input type="number"
+                                   name="discount"
+                                   min="0"
+                                   max="100"
+                                   step="0.01"
+                                   value="0"
+                                   required>
+                        </label>
+                    </div>
+
+                    <div>
+                        <label>Returned Quantity
+                            <input type="number"
+                                   name="returned"
+                                   min="0"
+                                   max="10000"
+                                   value="0"
+                                   required>
+                        </label>
+                    </div>
+
+                    <div>
+                        <label>Refund Rate (%)
+                            <input type="number"
+                                   name="refund"
+                                   min="0"
+                                   max="100"
+                                   step="0.01"
+                                   value="100"
+                                   required>
+                        </label>
+                    </div>
+
+                    <div>
+                        <label>Restocking Fee (%)
+                            <input type="number"
+                                   name="restocking"
+                                   min="0"
+                                   max="100"
+                                   step="0.01"
+                                   value="0"
+                                   required>
+                        </label>
+                    </div>
+
+                </div>
+            `;
+
+            document.getElementById("products")
+                    .appendChild(product);
+
+            document.getElementById("addButton").disabled =
+                productCount >= maxProducts;
+        }
+
+        // Send product information to the Python server
+        document.getElementById("calculatorForm")
+            .addEventListener("submit", async function(event) {
+
+                event.preventDefault();
+
+                const products = [];
+
+                const error = document.getElementById("error");
+
+                const button =
+                    document.getElementById("calculateButton");
+
+                error.textContent = "";
+
+                document.getElementById("results")
+                        .style.display = "none";
+
+                const productElements =
+                    document.querySelectorAll(".product");
+
+                for (const product of productElements) {
+
+                    const getValue = (name) =>
+                        product.querySelector(
+                            `[name="${name}"]`
+                        ).value;
+
+                    const quantity = Number(getValue("quantity"));
+
+                    const returned = Number(getValue("returned"));
+
+                    const name = getValue("name").trim();
+
+                    // Validate product name
+                    if (!name) {
+                        error.textContent =
+                            "Product name cannot be empty.";
+                        return;
+                    }
+
+                    // Validate returned quantity
+                    if (returned > quantity) {
+                        error.textContent =
+                            "Returned quantity cannot exceed purchased quantity.";
+                        return;
+                    }
+
+                    // Store product information
+                    products.push({
+                        name: name,
+                        price: Number(getValue("price")),
+                        quantity: quantity,
+                        discount: Number(getValue("discount")),
+                        returned: returned,
+                        refund: Number(getValue("refund")),
+                        restocking: Number(getValue("restocking"))
+                    });
+                }
+
+                button.disabled = true;
+                button.textContent = "Calculating...";
+
+                try {
+
+                    // Send JSON data to the backend
+                    const response = await fetch("/calculate", {
+
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify({
+                            products: products
+                        })
+
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(
+                            data.error || "Calculation failed."
+                        );
+                    }
+
+                    // Display results from the C program
+                    document.getElementById("output")
+                            .textContent = data.output;
+
+                    document.getElementById("results")
+                            .style.display = "block";
+
+                } catch (err) {
+
+                    error.textContent =
+                        "Unable to calculate: " + err.message;
+
+                } finally {
+
+                    button.disabled = false;
+                    button.textContent = "Calculate Refund";
+                }
+
+            });
+
+        // Reset the calculator
+        function resetCalculator() {
+
+            document.getElementById("products").innerHTML = "";
+
+            document.getElementById("output").textContent = "";
+
+            document.getElementById("error").textContent = "";
+
+            document.getElementById("results")
+                    .style.display = "none";
+
+            productCount = 0;
+
+            addProduct();
+        }
+
+        // Display the first product when the page loads
+        addProduct();
+
+    </script>
+
+</body>
+
+</html>
