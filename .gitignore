@@ -1,0 +1,18 @@
+# Compiled C programs
+*.exe
+*.o
+refund-calculator
+
+# Python temporary files
+__pycache__/
+*.pyc
+
+# Virtual environments
+venv/
+.venv/
+
+# VS Code settings
+.vscode/
+
+# Log files
+*.log
