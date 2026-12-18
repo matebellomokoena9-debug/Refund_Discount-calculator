@@ -1,0 +1,77 @@
+
+name: Website CI
+
+# Trigger workflow automatically
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+
+  website-test:
+
+    # Use a Linux virtual machine
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 10
+
+    steps:
+
+      # Step 1: Download repository files
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Step 2: Install Python
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # Step 3: Check Python installation
+      - name: Check Python version
+        run: python --version
+
+      # Step 4: Check Docker installation
+      - name: Check Docker version
+        run: docker --version
+
+      # Step 5: Build the calculator Docker image
+      - name: Build Docker image
+        run: |
+          docker build -t shopping-refund-calculator:latest .
+
+      # Step 6: Check Python syntax
+      - name: Check Python syntax
+        run: python -m py_compile server.py
+
+      # Step 7: Start server and run website tests
+      - name: Run automated website tests
+        run: |
+          python -u server.py > server.log 2>&1 &
+
+          SERVER_PID=$!
+
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+
+          echo "Waiting for Python server..."
+
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:8000/ > /dev/null 2>&1; then
+              echo "Python server is ready."
+              break
+            fi
+            sleep 1
+          done
+
+          curl -fsS http://127.0.0.1:8000/ > /dev/null
+
+          bash test-web.sh
+
+      # Step 8: Display server logs
+      - name: Display server logs
+        if: always()
+        run: |
+          if [ -f server.log ]; then
+            cat server.log
+          fi
