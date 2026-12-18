@@ -1,0 +1,36 @@
+
+apiVersion: batch/v1
+kind: CronJob
+
+metadata:
+  name: refund-calculator-cronjob
+
+spec:
+  # Run every minute
+  schedule: "* * * * *"
+
+  concurrencyPolicy: Forbid
+
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 120
+
+      template:
+        spec:
+          restartPolicy: Never
+
+          containers:
+            - name: refund-calculator
+              image: shopping-refund-calculator:latest
+              imagePullPolicy: Never
+
+              command: ["/bin/sh", "-c"]
+
+              args:
+                - |
+                  printf '1\nLaptop\n1000\n2\n20\n1\n75\n10\n' |
+                  /app/refund-calculator
