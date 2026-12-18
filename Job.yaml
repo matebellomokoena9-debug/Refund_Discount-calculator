@@ -1,0 +1,28 @@
+
+apiVersion: batch/v1
+kind: Job
+
+metadata:
+  name: refund-calculator-job
+
+spec:
+  completions: 1
+  parallelism: 1
+  backoffLimit: 2
+  activeDeadlineSeconds: 120
+
+  template:
+    spec:
+      restartPolicy: Never
+
+      containers:
+        - name: refund-calculator
+          image: shopping-refund-calculator:latest
+          imagePullPolicy: Never
+
+          command: ["/bin/sh", "-c"]
+
+          args:
+            - |
+              printf '1\nShoes\n100\n1\n20\n1\n100\n0\n' |
+              /app/refund-calculator
